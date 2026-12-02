@@ -5,14 +5,15 @@ import { merchant, merchantOutcome } from './cases/merchant';
 import type { CaseFile, MerchantAction } from './cases/merchant';
 import { Casting, FullRecord, Hexagram, Lookup } from './components/Divination';
 import { OpinionForm } from './components/OpinionForm';
-import { appendEntry, readEntries, sealEntry } from './journal';
-import type { Entry, Opinion } from './journal';
+import { CaseJournal, EntryText, LetterText } from './components/Journal';
+import { appendEntry, beginGranary, emptyJournal, openLetter, readJournal, sealEntry } from './journal';
+import type { Entry, Journal, Opinion } from './journal';
 
-function loadJournal(): { entries: Entry[]; error: string } {
+function loadJournal(): { data: Journal; error: string } {
   try {
-    return { entries: readEntries(localStorage), error: '' };
+    return { data: readJournal(localStorage), error: '' };
   } catch {
-    return { entries: [], error: '案簿暂时无法读取，请检查浏览器的站点存储。' };
+    return { data: emptyJournal, error: '案簿暂时无法读取，请检查浏览器的站点存储。' };
   }
 }
 
@@ -37,37 +38,34 @@ function Sealed({ entry }: { entry: Entry }) {
       <p className="eyebrow">{entry.date} · 已盖印</p>
       <h2>{entry.title === merchant.title ? '船主案已归档' : '公仓案已归档'}</h2>
       <p>{entry.reply}</p>
-      <details className="fold">
-        <summary>翻看盖印原话</summary>
-        <p className="transcript">{entry.opinion.text}</p>
-      </details>
-      {entry.originalOpinion && (
-        <details className="fold">
-          <summary>翻看施压前的原稿</summary>
-          <p>{pressureWords}</p>
-          <p className="transcript">{entry.originalOpinion.text}</p>
-          <p>落印时{entry.pressure === 'keep' ? '坚持共锁' : '删去了共锁条款'}。</p>
-        </details>
-      )}
+      <EntryText entry={entry} />
     </>
   );
 }
 
 export function App() {
-  const [phase, setPhase] = useState<'intro' | 'cast' | 'lookup' | 'oracle' | 'granary' >('intro');
-  const [journal, setJournal] = useState(loadJournal);
+  const [phase, setPhase] = useState<'intro' | 'cast' | 'lookup' | 'oracle'>('intro');
+  const [{ data: journal, error }, setJournal] = useState(loadJournal);
+  const [journalVisible, setJournalVisible] = useState(false);
   const [pressuredOpinion, setPressuredOpinion] = useState<Opinion | null>(null);
   const merchantEntry = journal.entries.find(entry => entry.caseId === merchant.id);
   const granaryEntry = journal.entries.find(entry => entry.caseId === granary.id);
-  const file = phase === 'granary' || granaryEntry ? granary : merchant;
+  const file = journal.granaryStarted ? granary : merchant;
+
+  function updateJournal(write: () => Journal) {
+    try {
+      setJournal({ data: write(), error: '' });
+    } catch {
+      setJournal(previous => ({ ...previous, error: '案簿写入失败。请检查站点存储后重试。' }));
+    }
+  }
 
   function seal(entry: Entry) {
-    try {
-      const entries = appendEntry(localStorage, entry);
-      setJournal({ entries, error: '' });
-    } catch {
-      setJournal(previous => ({ ...previous, error: '盖印写入失败。请检查站点存储后重试。' }));
-    }
+    updateJournal(() => appendEntry(localStorage, entry));
+  }
+
+  function readLetter() {
+    updateJournal(() => openLetter(localStorage));
   }
 
   function sealMerchant(opinion: Opinion) {
@@ -91,13 +89,39 @@ export function App() {
     <main className="desk">
       <header className="masthead">
         <div className="brand"><span className="seal-mark" aria-hidden="true">筮</span><h1>蓍草案簿</h1></div>
-        <span>{file.date}</span>
+        <div className="masthead-actions">
+          <span>{journal.letter?.date ?? file.date}</span>
+          {merchantEntry && (
+            <button aria-pressed={journalVisible} onClick={() => setJournalVisible(!journalVisible)}>案簿</button>
+          )}
+        </div>
       </header>
       <div className="desk-grid">
         <Docket key={file.id} file={file} />
         <section className="folio paper" aria-label="书案">
-          {journal.error && <p role="alert">{journal.error}</p>}
-          {granaryEntry ? <Sealed entry={granaryEntry} /> : file.id === granary.id ? (
+          {error && <p role="alert">{error}</p>}
+          {journalVisible ? (
+            <CaseJournal journal={journal} onClose={() => setJournalVisible(false)} onOpenLetter={readLetter} />
+          ) : granaryEntry ? (
+            <>
+              <Sealed entry={granaryEntry} />
+              {journal.letter && (
+                <div className="arrived-letter">
+                  {journal.letter.opened ? (
+                    <>
+                      <LetterText letter={journal.letter} />
+                      <button onClick={() => setJournalVisible(true)}>回案簿对照</button>
+                    </>
+                  ) : (
+                    <>
+                      <p>驿使捎来一封沈砚的回信。</p>
+                      <button className="primary" onClick={readLetter}>拆阅沈砚来信</button>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          ) : file.id === granary.id ? (
             <>
               <p className="eyebrow">卷二 · 所问</p>
               <p className="case-question">{granary.question}</p>
@@ -117,7 +141,7 @@ export function App() {
           ) : merchantEntry ? (
             <>
               <Sealed entry={merchantEntry} />
-              <button className="primary" onClick={() => setPhase('granary')}>接下一封拜帖</button>
+              <button className="primary" onClick={() => updateJournal(() => beginGranary(localStorage))}>接下一封拜帖</button>
             </>
           ) : (
             <>

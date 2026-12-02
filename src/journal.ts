@@ -1,5 +1,6 @@
 import { gouOracle } from './engine/divination';
-import type { CaseFile, CaseAction } from './cases/merchant';
+import { merchant, merchantOutcome } from './cases/merchant';
+import type { CaseFile, CaseAction, MerchantAction } from './cases/merchant';
 
 export interface Draft {
   motif: '包' | '鱼' | '宾';
@@ -62,16 +63,69 @@ export function sealEntry(file: CaseFile, opinion: Opinion, reply: string): Entr
 
 export const storageKey = 'the-book-of-changes:journal:v1';
 
-export function readEntries(storage: Storage): Entry[] {
-  const saved: unknown = JSON.parse(storage.getItem(storageKey) ?? '[]');
-  if (!Array.isArray(saved)) throw new Error('案簿格式有误。');
-  return saved;
+export interface Letter {
+  entryId: string;
+  date: string;
+  action: string;
+  evidence: string;
+  body: string;
+  opened: boolean;
 }
 
-export function appendEntry(storage: Storage, entry: Entry): Entry[] {
-  const entries = readEntries(storage);
-  if (entries.some(item => item.id === entry.id)) return entries;
-  const updated = [...entries, entry];
-  storage.setItem(storageKey, JSON.stringify(updated));
-  return updated;
+export interface Journal {
+  entries: Entry[];
+  granaryStarted: boolean;
+  letter: Letter | null;
+}
+
+type JournalStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export const emptyJournal: Journal = { entries: [], granaryStarted: false, letter: null };
+
+function returnedLetter(entries: Entry[]): Letter | null {
+  const first = entries.find(entry => entry.caseId === merchant.id);
+  if (!first || !entries.some(entry => entry.caseId === 'granary')) return null;
+  const outcome = merchantOutcome(first.opinion.action.id as MerchantAction);
+  return {
+    entryId: first.id, date: '六月初七', action: outcome.action,
+    evidence: outcome.evidence, body: outcome.letter, opened: false,
+  };
+}
+
+export function readJournal(storage: JournalStorage): Journal {
+  const saved = storage.getItem(storageKey);
+  if (!saved) return emptyJournal;
+  const value = JSON.parse(saved);
+  if (Array.isArray(value)) {
+    const letter = returnedLetter(value);
+    return { entries: value, granaryStarted: Boolean(letter), letter };
+  }
+  if (!value || !Array.isArray(value.entries) || typeof value.granaryStarted !== 'boolean') {
+    throw new Error('案簿格式有误。');
+  }
+  return value;
+}
+
+function writeJournal(storage: JournalStorage, journal: Journal) {
+  storage.setItem(storageKey, JSON.stringify(journal));
+  return journal;
+}
+
+export function appendEntry(storage: JournalStorage, entry: Entry): Journal {
+  const journal = readJournal(storage);
+  if (journal.entries.some(item => item.id === entry.id)) return journal;
+  const entries = [...journal.entries, entry];
+  const letter = journal.letter ?? returnedLetter(entries);
+  return writeJournal(storage, { entries, granaryStarted: journal.granaryStarted || Boolean(letter), letter });
+}
+
+export function beginGranary(storage: JournalStorage): Journal {
+  const journal = readJournal(storage);
+  if (journal.granaryStarted || !journal.entries.some(entry => entry.caseId === merchant.id)) return journal;
+  return writeJournal(storage, { ...journal, granaryStarted: true });
+}
+
+export function openLetter(storage: JournalStorage): Journal {
+  const journal = readJournal(storage);
+  if (!journal.letter || journal.letter.opened) return journal;
+  return writeJournal(storage, { ...journal, letter: { ...journal.letter, opened: true } });
 }
