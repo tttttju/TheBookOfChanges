@@ -110,3 +110,16 @@ blockquote { margin-inline: 0; padding: 1rem 1.15rem; border-left: 3px solid var
   .folio { min-height: auto; }
   .opening { min-height: 15rem; }
 }
+.opinion-form { display: grid; gap: 1rem; }
+.opinion-form > .primary { justify-self: start; }
+.subject-fields { display: grid; grid-template-columns: minmax(5rem, .6fr) minmax(0, 1.4fr); gap: .75rem; }
+.opinion-form select, .opinion-form textarea { display: block; width: 100%; padding: .4rem; color: var(--ink); background: #fffaed; border: 1px solid #94734d; }
+.opinion-form textarea { resize: vertical; }
+.opinion-form fieldset { min-width: 0; border: 1px solid var(--line); margin: 0; }
+.option { display: flex; align-items: baseline; gap: .55rem; padding: .35em .5em; cursor: pointer; }
+.option:hover, .option:has(input:checked) { background: #d9bf955e; }
+.option small { display: block; color: #644b37; }
+.option input { accent-color: var(--accent); }
+.opinion-preview { border-block: 1px solid var(--line); }
+.opinion-preview h3 { font-size: 1rem; }
+.transcript { white-space: pre-wrap; overflow-wrap: anywhere; }

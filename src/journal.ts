@@ -1,0 +1,75 @@
+import { gouOracle } from './engine/divination';
+import type { CaseFile, CaseAction } from './cases/merchant';
+
+export interface Draft {
+  motif: '包' | '鱼' | '宾';
+  subject: string;
+  evidenceId: string;
+  actionId: string;
+  reason: string;
+}
+
+export interface Opinion {
+  motif: Draft['motif'];
+  subject: string;
+  evidence: { id: string; text: string };
+  action: CaseAction;
+  reason: string;
+  text: string;
+}
+
+export interface Entry {
+  id: string;
+  caseId: string;
+  title: string;
+  date: string;
+  question: string;
+  oracle: string;
+  opinion: Opinion;
+  reply: string;
+}
+
+export function composeOpinion(file: CaseFile, draft: Draft): Opinion | null {
+  const evidence = file.facts.find(fact => fact.id === draft.evidenceId);
+  const action = file.actions.find(option => option.id === draft.actionId);
+  if (!evidence || !action || !file.subjects.includes(draft.subject)) return null;
+  const reason = draft.reason.trim();
+  const rationale = reason ? ` ${reason}` : '';
+  return {
+    motif: draft.motif,
+    subject: draft.subject,
+    evidence: { ...evidence },
+    action: { ...action },
+    reason,
+    text: `我以“${draft.subject}”释“${draft.motif}”。卷中写道“${evidence.text}”${rationale}\n${action.wording}`,
+  };
+}
+
+export function sealEntry(file: CaseFile, opinion: Opinion, reply: string): Entry {
+  return {
+    id: `sealed-${file.id}`,
+    caseId: file.id,
+    date: file.date,
+    title: file.title,
+    question: file.question,
+    oracle: `${gouOracle.title}　${gouOracle.text}`,
+    opinion,
+    reply,
+  };
+}
+
+export const storageKey = 'the-book-of-changes:journal:v1';
+
+export function readEntries(storage: Storage): Entry[] {
+  const saved: unknown = JSON.parse(storage.getItem(storageKey) ?? '[]');
+  if (!Array.isArray(saved)) throw new Error('案簿格式有误。');
+  return saved;
+}
+
+export function appendEntry(storage: Storage, entry: Entry): Entry[] {
+  const entries = readEntries(storage);
+  if (entries.some(item => item.id === entry.id)) return entries;
+  const updated = [...entries, entry];
+  storage.setItem(storageKey, JSON.stringify(updated));
+  return updated;
+}
