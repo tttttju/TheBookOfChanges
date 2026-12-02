@@ -27,6 +27,8 @@ export interface Entry {
   oracle: string;
   opinion: Opinion;
   reply: string;
+  originalOpinion?: Opinion;
+  pressure?: 'keep' | 'remove';
 }
 
 export function composeOpinion(file: CaseFile, draft: Draft): Opinion | null {

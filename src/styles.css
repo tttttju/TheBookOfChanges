@@ -123,3 +123,5 @@ blockquote { margin-inline: 0; padding: 1rem 1.15rem; border-left: 3px solid var
 .opinion-preview { border-block: 1px solid var(--line); }
 .opinion-preview h3 { font-size: 1rem; }
 .transcript { white-space: pre-wrap; overflow-wrap: anywhere; }
+.case-question { margin-top: .25rem; font-size: 1.25rem; }
+.pressure { margin-top: 1rem; border-top: 2px solid var(--accent); padding-top: .85rem; }
