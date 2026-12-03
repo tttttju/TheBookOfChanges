@@ -17,9 +17,9 @@ export function Oracle() {
   );
 }
 
-export function OpinionForm({ file, onSubmit }: { file: CaseFile; onSubmit: (opinion: Opinion) => void }) {
+export function OpinionForm({ file, onSubmit, guided = false }: { guided?: boolean; file: CaseFile; onSubmit: (opinion: Opinion) => void }) {
   const [draft, setDraft] = useState<Draft>({
-    motif: '宾', subject: '', evidenceId: '', actionId: '', reason: '',
+    motif: '宾', subject: guided ? file.subjects[0] : '', evidenceId: '', actionId: '', reason: '',
   });
   const opinion = composeOpinion(file, draft);
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
@@ -28,12 +28,15 @@ export function OpinionForm({ file, onSubmit }: { file: CaseFile; onSubmit: (opi
 
   return (
     <>
-      <h2>立论进言</h2>
+      <h2>{guided ? '你会怎样劝沈砚？' : '立论进言'}</h2>
       <Oracle />
       <form className="opinion-form" onSubmit={event => {
         event.preventDefault();
         if (opinion) onSubmit(opinion);
       }}>
+        {guided && <p>旧筮录里有个“宾”字，意思是来客。先把船主当作这位来客想一想：哪条事实最影响你的决定？</p>}
+        <details className="fold" open={guided ? undefined : true}>
+          <summary>{guided ? '换一种解释' : '解释经文'}</summary>
         <div className="subject-fields">
           <label>所取意象
             <select value={draft.motif} onChange={event => update('motif', event.target.value as Draft['motif'])}>
@@ -47,8 +50,9 @@ export function OpinionForm({ file, onSubmit }: { file: CaseFile; onSubmit: (opi
             </select>
           </label>
         </div>
+        </details>
         <fieldset>
-          <legend>引一条卷内事实</legend>
+          <legend>选一条你看重的事实</legend>
           {file.facts.map(fact => (
             <label className="option" key={fact.id}>
               <input type="radio" name="evidence" value={fact.id} required checked={draft.evidenceId === fact.id} onChange={() => update('evidenceId', fact.id)} />

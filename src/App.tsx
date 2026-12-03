@@ -44,7 +44,7 @@ function Sealed({ entry }: { entry: Entry }) {
 }
 
 export function App() {
-  const [phase, setPhase] = useState<'intro' | 'cast' | 'lookup' | 'oracle'>('intro');
+  const [phase, setPhase] = useState<'intro' | 'cast' | 'lookup' | 'oracle' | 'guided'>('intro');
   const [{ data: journal, error }, setJournal] = useState(loadJournal);
   const [journalVisible, setJournalVisible] = useState(false);
   const [pressuredOpinion, setPressuredOpinion] = useState<Opinion | null>(null);
@@ -149,19 +149,22 @@ export function App() {
                 <div className="opening">
                   <p className="eyebrow">卷一 · 所问</p>
                   <h2>{merchant.question}</h2>
-                  <p>沈砚在案前等你的进言。先按旧筮录复演，再把卦辞落到眼前这桩事上。</p>
-                  <button className="primary" onClick={() => setPhase('cast')}>接帖演策</button>
+                  <p>货要按时送到，账本也得有人看住。读读沈砚的拜帖，帮他拿个主意。</p>
+                  <div className="choices">
+                    <button className="primary" onClick={() => setPhase('guided')}>用旧筮录，帮他拿主意</button>
+                    <button onClick={() => setPhase('cast')}>亲手分草查卦</button>
+                  </div>
                 </div>
               )}
               {phase === 'cast' && <Casting onComplete={() => setPhase('lookup')} />}
               {phase === 'lookup' && <Lookup onComplete={() => setPhase('oracle')} />}
-              {phase === 'oracle' && <OpinionForm file={merchant} onSubmit={sealMerchant} />}
+              {(phase === 'guided' || phase === 'oracle') && <OpinionForm guided={phase === 'guided'} file={merchant} onSubmit={sealMerchant} />}
             </>
           )}
         </section>
         <aside className="reference" aria-label="筮录">
           <span>筮 录</span>
-          {phase === 'lookup' || phase === 'oracle' || merchantEntry ? <Hexagram /> : <p>演策后绘六爻</p>}
+          {phase === 'lookup' || phase === 'oracle' || phase === 'guided' || merchantEntry ? <Hexagram /> : <p>演策后绘六爻</p>}
           <p>六爻自下而上</p>
         </aside>
       </div>
