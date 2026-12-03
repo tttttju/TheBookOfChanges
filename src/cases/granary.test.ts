@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { composeOpinion } from '../journal';
-import { granary, resolveGranary } from './granary';
+import { granary, granaryTension, resolveGranary } from './granary';
+import { quotesWellFormed } from './prose';
 
-function draft(actionId: string) {
-  return composeOpinion(granary, {
-    motif: '宾', subject: granary.subjects[0], evidenceId: 'key', actionId, reason: '钥匙决定谁能启廒。',
-  })!;
+function draft(actionId: string, evidenceId = 'key', motif: '包' | '鱼' | '宾' = '宾', subject: string = granary.subjects[0]) {
+  return composeOpinion(granary, { motif, subject, evidenceId, actionId, reason: '钥匙决定谁能启廒。' })!;
 }
 
 describe('公仓案', () => {
@@ -27,18 +26,34 @@ describe('公仓案', () => {
     expect(result.reply).toContain('即日移粮');
   });
 
-  it('缓运和直接借廒产生不同回应，且呼应意象指代与证据张力', () => {
-    const delayByKey = resolveGranary(draft('delay'));
-    const directByKey = resolveGranary(draft('direct'));
-    expect(delayByKey.reply).toContain('原仓加盖');
-    expect(delayByKey.reply).toContain('廒主');
-    expect(directByKey.reply).toContain('钥匙照旧归廒主');
-    expect(directByKey.reply).toContain('先避大雨要紧');
+  it('缓运和直接借廒产生不同回应', () => {
+    expect(resolveGranary(draft('delay')).reply).toContain('原仓加盖');
+    expect(resolveGranary(draft('direct')).reply).toContain('钥匙照旧归廒主');
+  });
 
-    const delayByRain = composeOpinion(granary, {
-      motif: '鱼', subject: '这批待移的公粮', evidenceId: 'rain', actionId: 'delay', reason: '',
-    })!;
-    expect(resolveGranary(delayByRain).reply).toContain('这批待移的公粮');
-    expect(resolveGranary(delayByRain).reply).toContain('先守住粮权');
+  it('所引事实与最终措施相悖时当场点出，相符时不加话', () => {
+    expect(granaryTension('direct', 'key')).not.toBe('');
+    expect(granaryTension('direct', 'rain')).toBe('');
+    expect(granaryTension('delay', 'rain')).not.toBe('');
+    expect(granaryTension('delay', 'key')).toBe('');
+    expect(granaryTension('remove', 'key')).not.toBe('');
+    expect(granaryTension('keep', 'key')).toBe('');
+    expect(resolveGranary(draft('delay', 'rain')).reply).not.toBe(resolveGranary(draft('delay', 'key')).reply);
+    expect(resolveGranary(draft('shared', 'key'), 'remove').reply)
+      .not.toBe(resolveGranary(draft('shared', 'rain'), 'remove').reply);
+  });
+
+  it('回应不复述意象指代，引号成对不嵌套', () => {
+    const cases = [
+      ...['direct', 'delay'].flatMap(action => granary.facts.map(fact => ({ action, fact: fact.id, pressure: undefined }))),
+      ...(['keep', 'remove'] as const).flatMap(pressure => granary.facts.map(fact => ({ action: 'shared', fact: fact.id, pressure }))),
+    ];
+    for (const { action, fact, pressure } of cases) {
+      const opinion = draft(action, fact, '鱼', '这批待移的公粮');
+      const { reply } = resolveGranary(opinion, pressure);
+      expect(reply).not.toContain('这批待移的公粮');
+      expect(reply).not.toContain('解“');
+      expect(quotesWellFormed(reply)).toBe(true);
+    }
   });
 });

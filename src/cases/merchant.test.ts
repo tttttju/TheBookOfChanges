@@ -1,33 +1,42 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { composeOpinion } from '../journal';
 import { merchant, merchantOutcome } from './merchant';
+import { quotesWellFormed } from './prose';
 
-it('三种建议有不同的行动与凭据，回信未收录在公开案卷', () => {
-  expect(merchant.facts).toHaveLength(3);
-  const outcomes = merchant.actions.map(action => merchantOutcome(action.id));
-  expect(new Set(outcomes.map(outcome => outcome.action)).size).toBe(3);
-  expect(new Set(outcomes.map(outcome => outcome.evidence)).size).toBe(3);
-  for (const outcome of outcomes) expect(JSON.stringify(merchant)).not.toContain(outcome.letter);
-});
+const draft = (actionId: string, evidenceId: string, motif: '包' | '鱼' | '宾' = '宾', subject: string = merchant.subjects[0]) =>
+  composeOpinion(merchant, { motif, subject, evidenceId, actionId, reason: '' })!;
 
-it('同一建议下，不同意象指代与所引证据会改变当场回应与回信', () => {
-  const guestFreight = composeOpinion(merchant, {
-    motif: '宾', subject: '新来的船主', evidenceId: 'ship', actionId: 'freight', reason: '',
-  })!;
-  const fishFreight = composeOpinion(merchant, {
-    motif: '鱼', subject: '这批待运的布', evidenceId: 'books', actionId: 'freight', reason: '',
-  })!;
-  const guestOutcome = merchantOutcome(guestFreight);
-  const fishOutcome = merchantOutcome(fishFreight);
+const allOpinions = merchant.actions.flatMap(action =>
+  merchant.facts.flatMap(fact => (['包', '鱼', '宾'] as const).flatMap(motif =>
+    merchant.subjects.map(subject => draft(action.id, fact.id, motif, subject)))));
 
-  expect(guestOutcome.reply).toContain('新来的船主');
-  expect(fishOutcome.reply).toContain('这批待运的布');
-  expect(guestOutcome.letter).toContain('解“宾”');
-  expect(fishOutcome.letter).toContain('释“鱼”');
-  expect(guestOutcome.letter).not.toBe(fishOutcome.letter);
+describe('船主案', () => {
+  it('三种建议有不同的行动与凭据，回信未收录在公开案卷', () => {
+    expect(merchant.facts).toHaveLength(3);
+    const outcomes = merchant.actions.map(action => merchantOutcome(action.id));
+    expect(new Set(outcomes.map(outcome => outcome.action)).size).toBe(3);
+    expect(new Set(outcomes.map(outcome => outcome.evidence)).size).toBe(3);
+    for (const outcome of outcomes) expect(JSON.stringify(merchant)).not.toContain(outcome.letter);
+  });
 
-  const tensionRefuse = composeOpinion(merchant, {
-    motif: '宾', subject: '新来的船主', evidenceId: 'ship', actionId: 'refuse', reason: '',
-  })!;
-  expect(merchantOutcome(tensionRefuse).reply).toContain('宁担误期之责');
+  it('所引事实与建议相悖时当场点出，相符时不加话', () => {
+    expect(merchantOutcome(draft('refuse', 'ship')).tension).not.toBe('');
+    expect(merchantOutcome(draft('admit', 'books')).tension).not.toBe('');
+    expect(merchantOutcome(draft('admit', 'old-contract')).tension).not.toBe('');
+    expect(merchantOutcome(draft('refuse', 'books')).tension).toBe('');
+    expect(merchantOutcome(draft('admit', 'ship')).tension).toBe('');
+    for (const fact of merchant.facts) expect(merchantOutcome(draft('freight', fact.id)).tension).toBe('');
+    expect(merchantOutcome(draft('refuse', 'ship')).reply).not.toBe(merchantOutcome(draft('refuse', 'books')).reply);
+  });
+
+  it('回应与回信不复述意象指代，回信只随建议变化、不提示对读', () => {
+    for (const opinion of allOpinions) {
+      const outcome = merchantOutcome(opinion);
+      expect(outcome.reply).not.toContain(opinion.subject);
+      expect(outcome.letter).toBe(merchantOutcome(opinion.action.id as never).letter);
+      expect(outcome.letter).not.toMatch(/对读|对上了|原话/);
+      expect(quotesWellFormed(outcome.reply)).toBe(true);
+      expect(quotesWellFormed(outcome.letter)).toBe(true);
+    }
+  });
 });

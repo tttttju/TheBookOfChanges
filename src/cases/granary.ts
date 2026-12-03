@@ -27,47 +27,48 @@ export const pressureWords = '顾衡按住契书。“廒主等着签押。把�
 
 export type PressureChoice = 'keep' | 'remove';
 
-function granaryReplyNote(opinion: Opinion, pressure?: PressureChoice): string {
-  const reading = `你以“${opinion.subject}”解“${opinion.motif}”，`;
-  if (pressure === 'remove') {
-    return `“${reading}先前虽要共锁，如今既肯让步，我也好立刻交差。”`;
-  }
-  if (pressure === 'keep') {
-    return `“${reading}既执意护着这把锁，我便按你的话去与廒主重谈。”`;
-  }
-  if (opinion.action.id === 'direct' && opinion.evidence.id === 'key') {
-    return `“${reading}明明提了钥匙在廒主手里，还是准我即日移粮，可见先避大雨要紧。”`;
-  }
-  if (opinion.action.id === 'delay' && opinion.evidence.id !== 'key') {
-    return `“${reading}既知雨期将近、外廒干燥，仍劝我缓运，看来你是宁可先守住粮权。”`;
-  }
-  return `“${reading}所重在‘${opinion.evidence.text.replace(/。$/, '')}’，我照此回报上峰。”`;
+type GranaryOutcome = 'direct' | 'delay' | 'keep' | 'remove';
+
+/** 所引事实与最终措施相悖时，顾衡当面点出；其余情况不加话。 */
+const tensions: Partial<Record<GranaryOutcome, Partial<Record<string, string>>>> = {
+  direct: { key: '顾衡看了一眼契书。“钥匙在廒主手里，这条是你写在前头的。”' },
+  delay: {
+    rain: '顾衡皱眉。“两日后有大雨，这条是你自己引的。”',
+    dry: '顾衡皱眉。“外廒是干的，你也看见了。”',
+  },
+  remove: { key: '顾衡收起笔。“你原先引的，正是钥匙那一条。”' },
+};
+
+export function granaryTension(outcome: GranaryOutcome, evidenceId: string) {
+  return tensions[outcome]?.[evidenceId] ?? '';
 }
 
 export function resolveGranary(original: Opinion, pressure?: PressureChoice) {
   if (original.action.id === 'shared' && !pressure) throw new Error('公仓共锁须先回应施压。');
+  const evidenceId = original.evidence.id;
 
   if (pressure === 'remove') {
     const opinion = composeOpinion(granary, {
-      motif: original.motif, subject: original.subject, evidenceId: original.evidence.id, actionId: 'direct', reason: original.reason,
+      motif: original.motif, subject: original.subject, evidenceId, actionId: 'direct', reason: original.reason,
     });
     if (!opinion) throw new Error('公仓定稿无法生成。');
     return {
       opinion, originalOpinion: original, pressure,
-      reply: `顾衡收走删了条款的定稿，即日移粮。签押后的借廒契上，钥匙照旧归廒主。${granaryReplyNote(opinion, pressure)}`,
+      reply: '顾衡收走删了条款的定稿，即日移粮。签押后的借廒契上，钥匙照旧归廒主。' + granaryTension('remove', evidenceId),
     };
   }
   if (pressure === 'keep') {
     return {
       opinion: original, originalOpinion: original, pressure,
-      reply: `顾衡让车夫先歇着，遣人带改契去见廒主。契上写定两家各持一钥，添锁之前公粮留在原仓。${granaryReplyNote(original, pressure)}`,
+      reply: '顾衡让车夫先歇着，遣人带改契去见廒主。契上写定两家各持一钥，添锁之前公粮留在原仓。',
     };
   }
 
+  const outcome = original.action.id === 'delay' ? 'delay' : 'direct';
   return {
     opinion: original,
-    reply: (original.action.id === 'delay'
+    reply: (outcome === 'delay'
       ? '顾衡撤下借廒契，叫人连夜在原仓加盖苫布。廒主的钥匙没有交接，粮仍由公仓看管。'
-      : '顾衡照原契签押，趁雨未到即日移粮。借廒契写明钥匙照旧归廒主。') + granaryReplyNote(original),
+      : '顾衡照原契签押，趁雨未到即日移粮。借廒契写明钥匙照旧归廒主。') + granaryTension(outcome, evidenceId),
   };
 }

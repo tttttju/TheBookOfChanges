@@ -127,7 +127,7 @@ export function App() {
                   {journal.letter.opened ? (
                     <>
                       <LetterText letter={journal.letter} />
-                      <button onClick={() => setJournalVisible(true)}>回案簿对照</button>
+                      <button onClick={() => setJournalVisible(true)}>打开案簿</button>
                     </>
                   ) : (
                     <>
