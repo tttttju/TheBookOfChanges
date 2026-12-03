@@ -1,13 +1,14 @@
 import { expect, it } from 'vitest';
 import { granary, resolveGranary } from './cases/granary';
 import { merchant, merchantOutcome } from './cases/merchant';
-import { appendEntry, beginGranary, composeOpinion, openLetter, readJournal, sealEntry, storageKey } from './journal';
+import { appendEntry, beginGranary, clearJournal, composeOpinion, emptyJournal, openLetter, readJournal, sealEntry, storageKey } from './journal';
 
 function simulateStorage() {
   const values = new Map<string, string>();
   return {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
   };
 }
 
@@ -26,7 +27,7 @@ it('封存第二案才生成关联来信，刷新和重复操作不改变原文�
   })!;
   const second = sealEntry(granary, secondOpinion, resolveGranary(secondOpinion).reply);
   expect(appendEntry(storage, second).letter).toMatchObject({
-    entryId: first.id, body: merchantOutcome('freight').letter, opened: false,
+    entryId: first.id, body: merchantOutcome(firstOpinion).letter, opened: false,
   });
   const opened = openLetter(storage);
   expect(opened.letter?.opened).toBe(true);
@@ -46,4 +47,14 @@ it('可读取早期只有条目数组的案簿，并补出已完成两案的待�
   expect(readJournal(storage)).toMatchObject({
     entries: [first, second], granaryStarted: true, letter: { entryId: first.id, opened: false },
   });
+});
+
+it('重开本轮会清空已保存的案簿', () => {
+  const storage = simulateStorage();
+  const opinion = composeOpinion(merchant, {
+    motif: '宾', subject: merchant.subjects[0], evidenceId: 'ship', actionId: 'refuse', reason: '',
+  })!;
+  appendEntry(storage, sealEntry(merchant, opinion, merchantOutcome('refuse').reply));
+  expect(clearJournal(storage)).toEqual(emptyJournal);
+  expect(readJournal(storage)).toEqual(emptyJournal);
 });

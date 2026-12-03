@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { granary, pressureWords, resolveGranary } from './cases/granary';
 import type { PressureChoice } from './cases/granary';
 import { merchant, merchantOutcome } from './cases/merchant';
-import type { CaseFile, MerchantAction } from './cases/merchant';
+import type { CaseFile } from './cases/merchant';
 import { Casting, FullRecord, Hexagram, Lookup } from './components/Divination';
 import { OpinionForm } from './components/OpinionForm';
 import { CaseJournal, EntryText, LetterText } from './components/Journal';
@@ -78,7 +78,7 @@ export function App() {
   }
 
   function sealMerchant(opinion: Opinion) {
-    const { reply } = merchantOutcome(opinion.action.id as MerchantAction);
+    const { reply } = merchantOutcome(opinion);
     seal(sealEntry(merchant, opinion, reply));
   }
 

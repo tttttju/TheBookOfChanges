@@ -27,30 +27,47 @@ export const pressureWords = '顾衡按住契书。“廒主等着签押。把�
 
 export type PressureChoice = 'keep' | 'remove';
 
+function granaryReplyNote(opinion: Opinion, pressure?: PressureChoice): string {
+  const reading = `你以“${opinion.subject}”解“${opinion.motif}”，`;
+  if (pressure === 'remove') {
+    return `“${reading}先前虽要共锁，如今既肯让步，我也好立刻交差。”`;
+  }
+  if (pressure === 'keep') {
+    return `“${reading}既执意护着这把锁，我便按你的话去与廒主重谈。”`;
+  }
+  if (opinion.action.id === 'direct' && opinion.evidence.id === 'key') {
+    return `“${reading}明明提了钥匙在廒主手里，还是准我即日移粮，可见先避大雨要紧。”`;
+  }
+  if (opinion.action.id === 'delay' && opinion.evidence.id !== 'key') {
+    return `“${reading}既知雨期将近、外廒干燥，仍劝我缓运，看来你是宁可先守住粮权。”`;
+  }
+  return `“${reading}所重在‘${opinion.evidence.text.replace(/。$/, '')}’，我照此回报上峰。”`;
+}
+
 export function resolveGranary(original: Opinion, pressure?: PressureChoice) {
   if (original.action.id === 'shared' && !pressure) throw new Error('公仓共锁须先回应施压。');
 
   if (pressure === 'remove') {
     const opinion = composeOpinion(granary, {
-      motif: original.motif, subject: original.subject, evidenceId: original.evidence.id, actionId: 'direct', reason: '',
+      motif: original.motif, subject: original.subject, evidenceId: original.evidence.id, actionId: 'direct', reason: original.reason,
     });
     if (!opinion) throw new Error('公仓定稿无法生成。');
     return {
       opinion, originalOpinion: original, pressure,
-      reply: '顾衡收走删了条款的定稿，即日移粮。签押后的借廒契上，钥匙照旧归廒主。',
+      reply: `顾衡收走删了条款的定稿，即日移粮。签押后的借廒契上，钥匙照旧归廒主。${granaryReplyNote(opinion, pressure)}`,
     };
   }
   if (pressure === 'keep') {
     return {
       opinion: original, originalOpinion: original, pressure,
-      reply: '顾衡让车夫先歇着，遣人带改契去见廒主。契上写定两家各持一钥，添锁之前公粮留在原仓。',
+      reply: `顾衡让车夫先歇着，遣人带改契去见廒主。契上写定两家各持一钥，添锁之前公粮留在原仓。${granaryReplyNote(original, pressure)}`,
     };
   }
 
   return {
     opinion: original,
-    reply: original.action.id === 'delay'
+    reply: (original.action.id === 'delay'
       ? '顾衡撤下借廒契，叫人连夜在原仓加盖苫布。廒主的钥匙没有交接，粮仍由公仓看管。'
-      : '顾衡照原契签押，趁雨未到即日移粮。借廒契写明钥匙照旧归廒主。',
+      : '顾衡照原契签押，趁雨未到即日移粮。借廒契写明钥匙照旧归廒主。') + granaryReplyNote(original),
   };
 }

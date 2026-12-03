@@ -1,6 +1,6 @@
 import { gouOracle } from './engine/divination';
 import { merchant, merchantOutcome } from './cases/merchant';
-import type { CaseFile, CaseAction, MerchantAction } from './cases/merchant';
+import type { CaseFile, CaseAction } from './cases/merchant';
 
 export interface Draft {
   motif: '包' | '鱼' | '宾';
@@ -78,13 +78,13 @@ export interface Journal {
   letter: Letter | null;
 }
 
-type JournalStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type JournalStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export const emptyJournal: Journal = { entries: [], granaryStarted: false, letter: null };
 
 function returnedLetter(entries: Entry[]): Letter | null {
   const first = entries.find(entry => entry.caseId === merchant.id);
   if (!first || !entries.some(entry => entry.caseId === 'granary')) return null;
-  const outcome = merchantOutcome(first.opinion.action.id as MerchantAction);
+  const outcome = merchantOutcome(first.opinion);
   return {
     entryId: first.id, date: '六月初七', action: outcome.action,
     evidence: outcome.evidence, body: outcome.letter, opened: false,
@@ -128,4 +128,9 @@ export function openLetter(storage: JournalStorage): Journal {
   const journal = readJournal(storage);
   if (!journal.letter || journal.letter.opened) return journal;
   return writeJournal(storage, { ...journal, letter: { ...journal.letter, opened: true } });
+}
+
+export function clearJournal(storage: JournalStorage): Journal {
+  storage.removeItem(storageKey);
+  return emptyJournal;
 }
