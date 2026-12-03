@@ -125,9 +125,11 @@ blockquote { margin-inline: 0; padding: 1rem 1.15rem; border-left: 3px solid var
 .transcript { white-space: pre-wrap; overflow-wrap: anywhere; }
 .case-question { margin-top: .25rem; font-size: 1.25rem; }
 .pressure { margin-top: 1rem; border-top: 2px solid var(--accent); padding-top: .85rem; }
-.masthead-actions { display: flex; gap: .9rem; align-items: center; }
+.masthead-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .masthead-actions button { color: #f2e3c7; background: transparent; border-color: #b79769; }
 .masthead-actions button:hover, .masthead-actions button[aria-pressed="true"] { background: #72503c; }
+.masthead-actions button.primary { background: #8e3225; border-color: #ead2a8; }
+.skip-row { margin-top: 1.5rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 .arrived-letter { margin-top: 1.4rem; border-top: 1px solid var(--line); }
 .letter { margin: 1rem 0; padding: .9rem 1.15rem; border: 1px solid var(--line); background: #fff7e5; }
 .letter dd { margin-inline-start: 0; margin-bottom: .75rem; }
