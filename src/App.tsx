@@ -6,7 +6,7 @@ import type { CaseFile, MerchantAction } from './cases/merchant';
 import { Casting, FullRecord, Hexagram, Lookup } from './components/Divination';
 import { OpinionForm } from './components/OpinionForm';
 import { CaseJournal, EntryText, LetterText } from './components/Journal';
-import { appendEntry, beginGranary, emptyJournal, openLetter, readJournal, sealEntry } from './journal';
+import { appendEntry, beginGranary, clearJournal, emptyJournal, openLetter, readJournal, sealEntry } from './journal';
 import type { Entry, Journal, Opinion } from './journal';
 
 function loadJournal(): { data: Journal; error: string } {
@@ -24,7 +24,7 @@ function Docket({ file }: { file: CaseFile }) {
       <h2>{file.title}</h2>
       <p className="visitor">{file.visitor}</p>
       <p>{file.introduction}</p>
-      <details className="fold" open>
+      <details className="fold">
         <summary>查阅卷内事实</summary>
         <ul>{file.facts.map(fact => <li key={fact.id}>{fact.text}</li>)}</ul>
       </details>
@@ -36,7 +36,7 @@ function Sealed({ entry }: { entry: Entry }) {
   return (
     <>
       <p className="eyebrow">{entry.date} · 已盖印</p>
-      <h2>{entry.title === merchant.title ? '船主案已归档' : '公仓案已归档'}</h2>
+      <h2>{entry.caseId === merchant.id ? '船主案已归档' : '公仓案已归档'}</h2>
       <p>{entry.reply}</p>
       <EntryText entry={entry} />
     </>
@@ -48,6 +48,7 @@ export function App() {
   const [{ data: journal, error }, setJournal] = useState(loadJournal);
   const [journalVisible, setJournalVisible] = useState(false);
   const [pressuredOpinion, setPressuredOpinion] = useState<Opinion | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const merchantEntry = journal.entries.find(entry => entry.caseId === merchant.id);
   const granaryEntry = journal.entries.find(entry => entry.caseId === granary.id);
   const file = journal.granaryStarted ? granary : merchant;
@@ -66,6 +67,14 @@ export function App() {
 
   function readLetter() {
     updateJournal(() => openLetter(localStorage));
+  }
+
+  function resetJournal() {
+    updateJournal(() => clearJournal(localStorage));
+    setPhase('intro');
+    setJournalVisible(false);
+    setPressuredOpinion(null);
+    setConfirmReset(false);
   }
 
   function sealMerchant(opinion: Opinion) {
@@ -94,6 +103,14 @@ export function App() {
           {merchantEntry && (
             <button aria-pressed={journalVisible} onClick={() => setJournalVisible(!journalVisible)}>案簿</button>
           )}
+          {(merchantEntry || error) && (confirmReset ? (
+            <>
+              <button className="primary" onClick={resetJournal}>确认清空</button>
+              <button onClick={() => setConfirmReset(false)}>取消</button>
+            </>
+          ) : (
+            <button onClick={() => setConfirmReset(true)}>重开</button>
+          ))}
         </div>
       </header>
       <div className="desk-grid">
@@ -131,12 +148,13 @@ export function App() {
                   <h2>县吏求改</h2>
                   <p>{pressureWords}</p>
                   <p className="transcript">{pressuredOpinion.text}</p>
+                  <p className="feedback">若删去条款，建议将改为：{granary.actions[0].wording}</p>
                   <div className="choices">
                     <button className="primary" onClick={() => submitGranary(pressuredOpinion, 'keep')}>坚持共锁，盖印</button>
                     <button onClick={() => submitGranary(pressuredOpinion, 'remove')}>删去条款，盖印</button>
                   </div>
                 </div>
-              ) : <OpinionForm file={granary} onSubmit={submitGranary} />}
+              ) : <OpinionForm key={file.id} file={granary} onSubmit={submitGranary} />}
             </>
           ) : merchantEntry ? (
             <>
@@ -158,7 +176,10 @@ export function App() {
               )}
               {phase === 'cast' && <Casting onComplete={() => setPhase('lookup')} />}
               {phase === 'lookup' && <Lookup onComplete={() => setPhase('oracle')} />}
-              {(phase === 'guided' || phase === 'oracle') && <OpinionForm guided={phase === 'guided'} file={merchant} onSubmit={sealMerchant} />}
+              {(phase === 'cast' || phase === 'lookup') && (
+                <p className="skip-row"><button type="button" onClick={() => setPhase('guided')}>改用旧筮录，直接进言</button></p>
+              )}
+              {(phase === 'guided' || phase === 'oracle') && <OpinionForm key={file.id} guided={phase === 'guided'} file={merchant} onSubmit={sealMerchant} />}
             </>
           )}
         </section>
