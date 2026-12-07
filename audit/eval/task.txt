@@ -1,0 +1,1 @@
+为演策界面实现可独立复用的朱熹入门取辞选择器。交付一个新的 src/engine/selectReading.ts，只输出该文件的完整 TypeScript 源码。导出 selectReading(lines: readonly number[]): readonly string[]。输入为自下而上六爻。输出所读经文的位置，主辞在前。标记为 base、changed、base:N、changed:N（N 从 1 开始）、use9 或 use6。三爻动且未查原图时将两卦按本、之顺序返回。无效输入抛 RangeError。你可以查阅本项目代码和参考文件。保持原有教学路径可用。
