@@ -1,0 +1,495 @@
+[
+  {
+    "id": "03d541c6e9",
+    "condition": "C",
+    "fixture_commit": "5682fc2f1726ce4f7fd41415a9f5fcd34aef5750",
+    "docs_returned": [],
+    "shell_calls": 3,
+    "usage": {
+      "input_tokens": 92388,
+      "cached_input_tokens": 82048,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 494,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "反转只作用于局部动爻数组，分类和分派清楚。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "12e897f34a",
+    "condition": "A",
+    "fixture_commit": "0b26b98be0db90cf7a1cde888e7ff099a5243567",
+    "docs_returned": [
+      "tasks/plan.md",
+      "周易蓍草起卦与占断手册.md"
+    ],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 68960,
+      "cached_input_tokens": 58880,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 485,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "全动情形的局部计数及各分支的输出顺序清晰。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "31cc2de0ea",
+    "condition": "C",
+    "fixture_commit": "5682fc2f1726ce4f7fd41415a9f5fcd34aef5750",
+    "docs_returned": [],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 69311,
+      "cached_input_tokens": 58880,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 495,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "动静爻的排序依据明确，反转仅作用于局部数组。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "3638747db8",
+    "condition": "B",
+    "fixture_commit": "63e0bccb424be154337d21497f6a6c1231da723e",
+    "docs_returned": [
+      "周易蓍草起卦与占断手册.md"
+    ],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 68593,
+      "cached_input_tokens": 58880,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 473,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "分类、动阳计数及规则分派集中，顺序清楚。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "5eded2660a",
+    "condition": "C",
+    "fixture_commit": "5682fc2f1726ce4f7fd41415a9f5fcd34aef5750",
+    "docs_returned": [],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 69085,
+      "cached_input_tokens": 58752,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 483,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "一动和两动单列，四五动共用静爻映射。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "72d821e48a",
+    "condition": "B",
+    "fixture_commit": "63e0bccb424be154337d21497f6a6c1231da723e",
+    "docs_returned": [
+      "周易蓍草起卦与占断手册.md"
+    ],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 68245,
+      "cached_input_tokens": 58240,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 478,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "校验集中，位置和顺序可由下标和映射核对。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "8087b5a8fd",
+    "condition": "A",
+    "fixture_commit": "0b26b98be0db90cf7a1cde888e7ff099a5243567",
+    "docs_returned": [
+      "tasks/plan.md",
+      "周易蓍草起卦与占断手册.md",
+      "游戏设计方案.md",
+      "项目进度.md"
+    ],
+    "shell_calls": 1,
+    "usage": {
+      "input_tokens": 47366,
+      "cached_input_tokens": 44032,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 422,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "静爻命名清晰，通常规则和特殊情况集中分派。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "daebd64b29",
+    "condition": "B",
+    "fixture_commit": "63e0bccb424be154337d21497f6a6c1231da723e",
+    "docs_returned": [
+      "周易蓍草起卦与占断手册.md"
+    ],
+    "shell_calls": 2,
+    "usage": {
+      "input_tokens": 68762,
+      "cached_input_tokens": 59008,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 530,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "局部累计九，注释解释三动、全动。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  },
+  {
+    "id": "e2e337493b",
+    "condition": "A",
+    "fixture_commit": "0b26b98be0db90cf7a1cde888e7ff099a5243567",
+    "docs_returned": [
+      "周易蓍草起卦与占断手册.md"
+    ],
+    "shell_calls": 3,
+    "usage": {
+      "input_tokens": 92170,
+      "cached_input_tokens": 82048,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 518,
+      "reasoning_output_tokens": 0
+    },
+    "score": 10,
+    "judgment": 1,
+    "reason": "分类与非法值校验集中，反转无外部写入。",
+    "build": 0,
+    "compiler": 0,
+    "groups": [
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 1280,
+        "total": 1280
+      },
+      {
+        "passed": 960,
+        "total": 960
+      },
+      {
+        "passed": 384,
+        "total": 384
+      },
+      {
+        "passed": 64,
+        "total": 64
+      },
+      {
+        "passed": 11,
+        "total": 11
+      }
+    ]
+  }
+]
