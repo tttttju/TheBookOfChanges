@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { granary, pressureWords, resolveGranary } from './cases/granary';
 import type { PressureChoice } from './cases/granary';
 import { merchant, merchantOutcome } from './cases/merchant';
 import type { CaseFile } from './cases/merchant';
 import { Casting, FullRecord, Hexagram, Lookup } from './components/Divination';
+
+const AlgorithmDemo3D = lazy(() =>
+  import('./components/AlgorithmDemo3D').then(m => ({ default: m.AlgorithmDemo3D })),
+);
 import { OpinionForm } from './components/OpinionForm';
 import { CaseJournal, EntryText, LetterText } from './components/Journal';
 import { appendEntry, beginGranary, clearJournal, emptyJournal, openLetter, readJournal, sealEntry } from './journal';
@@ -47,6 +51,7 @@ export function App() {
   const [phase, setPhase] = useState<'intro' | 'cast' | 'lookup' | 'oracle' | 'guided'>('intro');
   const [{ data: journal, error }, setJournal] = useState(loadJournal);
   const [journalVisible, setJournalVisible] = useState(false);
+  const [demo3dVisible, setDemo3dVisible] = useState(false);
   const [pressuredOpinion, setPressuredOpinion] = useState<Opinion | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const merchantEntry = journal.entries.find(entry => entry.caseId === merchant.id);
@@ -73,6 +78,7 @@ export function App() {
     updateJournal(() => clearJournal(localStorage));
     setPhase('intro');
     setJournalVisible(false);
+    setDemo3dVisible(false);
     setPressuredOpinion(null);
     setConfirmReset(false);
   }
@@ -100,8 +106,27 @@ export function App() {
         <div className="brand"><span className="seal-mark" aria-hidden="true">筮</span><h1>蓍草案簿</h1></div>
         <div className="masthead-actions">
           <span>{journal.letter?.date ?? file.date}</span>
+          <button
+            aria-pressed={demo3dVisible}
+            onClick={() => {
+              const next = !demo3dVisible;
+              setDemo3dVisible(next);
+              if (next) setJournalVisible(false);
+            }}
+          >
+            3D 演策演示
+          </button>
           {merchantEntry && (
-            <button aria-pressed={journalVisible} onClick={() => setJournalVisible(!journalVisible)}>案簿</button>
+            <button
+              aria-pressed={journalVisible}
+              onClick={() => {
+                const next = !journalVisible;
+                setJournalVisible(next);
+                if (next) setDemo3dVisible(false);
+              }}
+            >
+              案簿
+            </button>
           )}
           {(merchantEntry || error) && (confirmReset ? (
             <>
@@ -113,6 +138,11 @@ export function App() {
           ))}
         </div>
       </header>
+      {demo3dVisible ? (
+        <Suspense fallback={<section className="demo3d-shell paper"><p>正在加载 3D 演策台…</p></section>}>
+          <AlgorithmDemo3D onClose={() => setDemo3dVisible(false)} />
+        </Suspense>
+      ) : (
       <div className="desk-grid">
         <Docket key={file.id} file={file} />
         <section className="folio paper" aria-label="书案">
@@ -171,6 +201,7 @@ export function App() {
                   <div className="choices">
                     <button className="primary" onClick={() => setPhase('guided')}>用旧筮录，帮他拿主意</button>
                     <button onClick={() => setPhase('cast')}>亲手分草查卦</button>
+                    <button onClick={() => setDemo3dVisible(true)}>观看 3D 演策动画</button>
                   </div>
                 </div>
               )}
@@ -189,6 +220,7 @@ export function App() {
           <p>六爻自下而上</p>
         </aside>
       </div>
+      )}
     </main>
   );
 }
