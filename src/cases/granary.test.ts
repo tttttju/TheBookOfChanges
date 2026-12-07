@@ -8,6 +8,14 @@ function draft(actionId: string, evidenceId = 'key', motif: '包' | '鱼' | '宾
 }
 
 describe('公仓案', () => {
+  it('只有原稿选择共锁时才须回应施压', () => {
+    expect(() => resolveGranary(draft('shared'))).toThrow('须先回应施压');
+    for (const id of ['direct', 'delay']) {
+      for (const choice of ['keep', 'remove'] as const) {
+        expect(() => resolveGranary(draft(id), choice)).toThrow('只有共锁条款');
+      }
+    }
+  });
   it('共锁条款可保留，保留时县吏确实须添锁', () => {
     const original = draft('shared');
     const result = resolveGranary(original, 'keep');

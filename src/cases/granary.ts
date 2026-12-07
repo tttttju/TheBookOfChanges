@@ -1,5 +1,5 @@
-import type { CaseFile } from './merchant';
-import { composeOpinion } from '../journal';
+import type { CaseFile, CaseTensions } from './merchant';
+import { composeOpinion, sealEntry } from '../journal';
 import type { Opinion } from '../journal';
 
 export const granary = {
@@ -27,17 +27,17 @@ export const pressureWords = '顾衡按住契书。“廒主等着签押。把�
 
 export type PressureChoice = 'keep' | 'remove';
 
-type GranaryOutcome = 'direct' | 'delay' | 'keep' | 'remove';
+type GranaryOutcome = Exclude<(typeof granary.actions)[number]['id'], 'shared'> | PressureChoice;
 
 /** 所引事实与最终措施相悖时，顾衡当面点出；其余情况不加话。 */
-const tensions: Partial<Record<GranaryOutcome, Partial<Record<string, string>>>> = {
+const tensions: CaseTensions<GranaryOutcome> = {
   direct: { key: '顾衡看了一眼契书。“钥匙在廒主手里，这条是你写在前头的。”' },
   delay: {
     rain: '顾衡皱眉。“两日后有大雨，这条是你自己引的。”',
     dry: '顾衡皱眉。“外廒是干的，你也看见了。”',
   },
   remove: { key: '顾衡收起笔。“你原先引的，正是钥匙那一条。”' },
-};
+} satisfies CaseTensions<GranaryOutcome, (typeof granary.facts)[number]['id']>;
 
 export function granaryTension(outcome: GranaryOutcome, evidenceId: string) {
   return tensions[outcome]?.[evidenceId] ?? '';
@@ -45,6 +45,7 @@ export function granaryTension(outcome: GranaryOutcome, evidenceId: string) {
 
 export function resolveGranary(original: Opinion, pressure?: PressureChoice) {
   if (original.action.id === 'shared' && !pressure) throw new Error('公仓共锁须先回应施压。');
+  if (original.action.id !== 'shared' && pressure) throw new Error('只有共锁条款可以坚持或删去。');
   const evidenceId = original.evidence.id;
 
   if (pressure === 'remove') {
@@ -70,5 +71,14 @@ export function resolveGranary(original: Opinion, pressure?: PressureChoice) {
     reply: (outcome === 'delay'
       ? '顾衡撤下借廒契，叫人连夜在原仓加盖苫布。廒主的钥匙没有交接，粮仍由公仓看管。'
       : '顾衡照原契签押，趁雨未到即日移粮。借廒契写明钥匙照旧归廒主。') + granaryTension(outcome, evidenceId),
+  };
+}
+
+export function sealGranary(original: Opinion, pressure?: PressureChoice) {
+  const result = resolveGranary(original, pressure);
+  return {
+    ...sealEntry(granary, result.opinion, result.reply),
+    originalOpinion: result.originalOpinion,
+    pressure,
   };
 }

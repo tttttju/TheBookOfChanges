@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { granary, pressureWords, resolveGranary } from './cases/granary';
+import { granary, pressureWords, sealGranary } from './cases/granary';
 import type { PressureChoice } from './cases/granary';
 import { merchant, merchantOutcome } from './cases/merchant';
 import type { CaseFile } from './cases/merchant';
@@ -93,11 +93,7 @@ export function App() {
       setPressuredOpinion(opinion);
       return;
     }
-    const result = resolveGranary(opinion, pressure);
-    seal({
-      ...sealEntry(granary, result.opinion, result.reply),
-      originalOpinion: result.originalOpinion, pressure,
-    });
+    seal(sealGranary(opinion, pressure));
   }
 
   return (

@@ -1,3 +1,5 @@
+import { selectReading } from './selectReading';
+
 export function splitStalks(total: number, left: number) {
   if (!Number.isInteger(total) || !Number.isInteger(left) || left < 1 || total - left < 2) {
     throw new RangeError('左堆须有蓍草，右堆挂一后仍须有蓍草。');
@@ -67,7 +69,8 @@ export function castTeachingRecord(splits: readonly (readonly [number, number, n
   const base = identify(lines.map(({ value }) => value === 7 || value === 9 ? 1 : 0));
   const changed = identify(lines.map(({ value }) => value === 6 || value === 7 ? 1 : 0));
 
-  if (base.id !== gouOracle.hexagramId || movingPositions.length !== 1 || movingPositions[0] !== gouOracle.position) {
+  const readings = selectReading(lines.map(line => line.value));
+  if (base.id !== gouOracle.hexagramId || readings.length !== 1 || readings[0] !== `base:${gouOracle.position}`) {
     throw new RangeError('这份教学筮录应取姤九二。');
   }
 

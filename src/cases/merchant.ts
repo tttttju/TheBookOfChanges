@@ -40,6 +40,8 @@ export const merchant = {
 } as const satisfies CaseFile;
 
 export type MerchantAction = (typeof merchant.actions)[number]['id'];
+export type CaseTensions<Action extends string, Fact extends string = string> =
+  Partial<Record<Action, Partial<Record<Fact, string>>>>;
 
 /** 结果只需知道玩家的建议和所引事实；意象与指代不在此复述。 */
 export interface OpinionSummary {
@@ -72,13 +74,13 @@ const outcomes = {
 };
 
 /** 所引事实与建议方向相悖时，来客当面点出；其余情况不加话。 */
-const tensions: Partial<Record<MerchantAction, Partial<Record<string, string>>>> = {
+const tensions: CaseTensions<MerchantAction> = {
   refuse: { ship: '只有他的船赶得上，这话可是你写的……也罢。' },
   admit: {
     'old-contract': '旧约只准合伙人查底价，这条你也引了。',
     books: '入了股就能查账，你是看见了的。',
   },
-};
+} satisfies CaseTensions<MerchantAction, (typeof merchant.facts)[number]['id']>;
 
 export function merchantOutcome(input: MerchantAction | OpinionSummary) {
   const actionId = (typeof input === 'string' ? input : input.action.id) as MerchantAction;

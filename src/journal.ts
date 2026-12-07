@@ -112,7 +112,8 @@ function writeJournal(storage: JournalStorage, journal: Journal) {
 
 export function appendEntry(storage: JournalStorage, entry: Entry): Journal {
   const journal = readJournal(storage);
-  if (journal.entries.some(item => item.id === entry.id)) return journal;
+  if (journal.entries.some(item => item.id === entry.id || item.caseId === entry.caseId)) return journal;
+  if (entry.caseId === 'granary' && !journal.granaryStarted) throw new Error('须接下第二案拜帖才能封存公仓案。');
   const entries = [...journal.entries, entry];
   const letter = journal.letter ?? returnedLetter(entries);
   return writeJournal(storage, { entries, granaryStarted: journal.granaryStarted || Boolean(letter), letter });
